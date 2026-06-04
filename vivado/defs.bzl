@@ -1,6 +1,6 @@
 """Defines rules for the Xilinx tool, vivado."""
 
-load("@rules_verilator//verilog:defs.bzl", "VerilogInfo")
+load("@rules_verilog//verilog:defs.bzl", "VerilogInfo")
 load("//vivado:providers.bzl", "VivadoIPBlockInfo", "VivadoInterfaceInfo", "VivadoPlacementCheckpointInfo", "VivadoRoutingCheckpointInfo", "VivadoSynthCheckpointInfo")
 
 def run_tcl_template(ctx, template, substitutions, xilinx_env, input_files, output_files, post_processing_command = ""):
@@ -100,10 +100,10 @@ def generate_file_load_tcl(module):
       constraints_content: A string to load any constraints in xilinx tools.
       tcl_content: A string to load any other tcl in xilinx tools.
     """
-    transitive_srcs = depset([], transitive = [module[VerilogInfo].dag])
-    all_srcs = [verilog_info_struct.srcs for verilog_info_struct in transitive_srcs.to_list()]
-    all_data = [verilog_info_struct.data for verilog_info_struct in transitive_srcs.to_list()]
-    all_files = [src for sub_tuple in (all_srcs + all_data) for src in sub_tuple]
+    transitive_srcs = depset([module[VerilogInfo]], transitive = [module[VerilogInfo].deps])
+    all_srcs = [src_file for verilog_info_struct in transitive_srcs.to_list() for src_file in verilog_info_struct.srcs.to_list()]
+    all_data = [data_file for verilog_info_struct in transitive_srcs.to_list() for data_file in verilog_info_struct.data.to_list()]
+    all_files = all_srcs + all_data
 
     hdl_source_content, constraints_content, tcl_content = get_content_from_files(all_files)
 
